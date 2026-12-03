@@ -1,0 +1,14 @@
+{
+  "name": "mira-video-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "setup": "pnpm install && pnpm --filter api migrate && pnpm --filter api seed",
+    "dev": "pnpm --filter api dev",
+    "test": "pnpm --filter api test",
+    "migrate": "pnpm --filter api migrate",
+    "seed": "pnpm --filter api seed"
+  }
+}
