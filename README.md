@@ -218,8 +218,9 @@ whitespace or key order cannot cause a spurious `409`.
 directly. They go through `generationsFor(workspaceId)`, whose every method
 injects the filter, so there is no code path that can forget it.
 
-**Progress is honest.** The provider reports no progress, so the UI shows elapsed
-time and an indeterminate indicator rather than an invented percentage.
+**Progress is honest.** The provider reports no percentage, so the UI displays
+only the persisted status and updates it automatically rather than inventing a
+progress value.
 
 **Polling over SSE.** The browser polls `GET /api/generations/:id`. It is the
 simplest thing that meets the requirement and adds no new failure modes. Server
@@ -247,7 +248,7 @@ id and reconcile against it on restart.
 
 **Backstop polling.** pg-boss's notify backstop defaults to 30 seconds, which
 would mean a 30 second stall for any job queued while the process was down. It is
-set to 5 seconds here. See `src/jobs/boss.ts`.
+set to 5 seconds here. See `apps/api/src/jobs/boss.ts`.
 
 **One process.** The API and the worker run in the same process. Production would
 separate them so that generation load cannot affect request latency.
@@ -258,14 +259,8 @@ add defence in depth and is the first thing I would add on the data side.
 
 ## With another day
 
-1. The Playwright journey test running in CI, which is the one piece of
-   verification currently missing.
+1. Run the existing API and Playwright suites in CI on every pull request.
 2. A reaper for requests stuck in `running`, which turns the restart limitation
    above from a known gap into handled behaviour.
 3. Row level security as a second layer behind the scoped repositories.
 4. Cancel for a queued request, which the data model already supports.
-
-## Time taken
-
-Approximately 3 hours, including project setup because the starter project
-described in the brief was not supplied.
