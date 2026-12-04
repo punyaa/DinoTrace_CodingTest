@@ -74,32 +74,106 @@ The main functions have deliberately narrow roles:
 
 ## Setup
 
-Requires Node 20+ and pnpm. Postgres can come from Docker or a local install.
-The API automatically loads the repository-root `.env` file.
-The browser calls `http://localhost:3001` by default; `NEXT_PUBLIC_API_URL` can
-override that address.
+### Prerequisites
+
+- Node.js 20 or newer
+- pnpm 9 or 10
+- Docker Desktop, or a local PostgreSQL 16 installation
+
+Check the JavaScript tools before installing dependencies:
+
+```bash
+node --version
+corepack enable pnpm
+pnpm --version
+```
+
+The API automatically loads the repository-root `.env` file. The browser calls
+`http://localhost:3001` by default; `NEXT_PUBLIC_API_URL` can override that
+address.
+
+### One-command Docker startup
+
+With Docker Desktop running, a reviewer can prepare and start the complete
+application from the repository root with:
+
+```bash
+pnpm start:local
+```
+
+This creates `.env` from `.env.example` when it is missing, starts PostgreSQL,
+waits for it to become healthy, installs dependencies, runs the migration and
+seed, and starts both development servers. Open `http://localhost:3000` when the
+terminal reports that the web server is ready. Stop the API and web processes
+with `Ctrl+C`; PostgreSQL remains available for the next run.
+
+For later runs, when dependencies and the database are already prepared, use:
+
+```bash
+pnpm dev
+```
+
+### Docker setup
+
+The equivalent manual setup is:
 
 ```bash
 cp .env.example .env
-docker compose up -d        # or point DATABASE_URL at your own Postgres
+docker compose up -d --wait
+docker compose ps           # the database should report healthy
 pnpm install
 pnpm migrate
 pnpm seed
 ```
 
-Run the API and browser app in separate terminals:
+Docker exposes PostgreSQL on host port `5433`, leaving PostgreSQL's usual `5432`
+available to an existing local installation. To choose another Docker port,
+change both `POSTGRES_PORT` and the port in `DATABASE_URL` inside `.env`.
+
+### Local PostgreSQL setup
+
+For a fresh local PostgreSQL installation, create the development role and
+database, then install and initialise the application:
+
+```bash
+psql -d postgres -c "CREATE ROLE dino LOGIN PASSWORD 'dino' SUPERUSER"
+createdb -O dino dinotrace
+cp .env.example .env
+# Change DATABASE_URL in .env to use port 5432 for local PostgreSQL.
+pnpm install
+pnpm migrate
+pnpm seed
+```
+
+The role credentials and database name match `.env.example`; only the port
+changes for local PostgreSQL. If the role or database already exists, reuse it
+instead of creating it again.
+
+### Run the application
+
+After manual setup, start both applications with:
+
+```bash
+pnpm dev                    # API on 3001 and web app on 3000
+```
+
+They can also be run separately in two terminals:
 
 ```bash
 pnpm dev:api                # http://localhost:3001
 pnpm dev:web                # http://localhost:3000
 ```
 
-Without Docker, create a database and user to match `.env`:
+Confirm that the API is healthy, then open the application:
 
 ```bash
-createdb dinotrace
-psql -d dinotrace -c "CREATE ROLE dino LOGIN PASSWORD 'dino' SUPERUSER"
+curl http://localhost:3001/health
+# expected: {"ok":true}
 ```
+
+Visit `http://localhost:3000`. Choose either fixture workspace, submit a request,
+review it and wait for the simulated provider result. A prompt beginning with
+`fail:` exercises the failure path.
 
 ## Tests
 
