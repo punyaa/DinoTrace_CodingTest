@@ -16,7 +16,8 @@ not control. Everything below is organised around making that honest and safe.
 | Shared validation and provider behavior | Complete, 6 unit tests passing |
 | Request validation integration tests | Complete, 10 tests passing |
 | Workspace isolation integration tests | Complete, 4 tests passing |
-| Idempotency and concurrency integration tests | Pending |
+| Idempotency conflict integration tests | Complete, 3 tests passing |
+| Concurrent submission integration tests | Pending |
 | Browser UI and Playwright journey | Pending |
 
 ## Project structure
@@ -77,10 +78,10 @@ pnpm test
 ```
 
 Six database-independent tests cover shared request rules, prompt normalisation,
-canonical request output, and deterministic provider outcomes. Fourteen
+canonical request output, and deterministic provider outcomes. Seventeen
 integration tests exercise the HTTP boundary against PostgreSQL: ten verify that
-invalid requests persist nothing, and four verify workspace isolation with
-populated data.
+invalid requests persist nothing, four verify workspace isolation with populated
+data, and three verify idempotency-key reuse behavior.
 
 ## The two fixture workspaces
 
