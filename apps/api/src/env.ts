@@ -1,4 +1,10 @@
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { config } from 'dotenv'
 import { z } from 'zod'
+
+const rootEnvFile = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '.env')
+config({ path: rootEnvFile, quiet: true })
 
 const schema = z.object({
   DATABASE_URL: z.string().min(1),

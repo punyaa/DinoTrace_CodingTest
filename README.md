@@ -13,6 +13,7 @@ not control. Everything below is organised around making that honest and safe.
 | --- | --- |
 | API routes, persistence, worker and provider stub | Complete |
 | API startup | Complete |
+| Root environment-file loading | Complete |
 | Shared validation and provider behavior | Complete, 6 unit tests passing |
 | Request validation integration tests | Complete, 10 tests passing |
 | Workspace isolation integration tests | Complete, 4 tests passing |
@@ -29,6 +30,7 @@ package.
 | --- | --- |
 | `packages/shared/src/index.ts` | Models, durations, request validation and shared response types |
 | `apps/api/migrations` | PostgreSQL tables, indexes and constraints |
+| `apps/api/src/env.ts` | Root `.env` loading, defaults and runtime validation |
 | `apps/api/src/db` | Database connection and typed Drizzle table definitions |
 | `apps/api/src/repo` | Workspace-scoped generation reads and writes |
 | `apps/api/src/jobs` | pg-boss setup and background generation processing |
@@ -41,6 +43,7 @@ package.
 The main functions have deliberately narrow roles:
 
 - `createGenerationBody` validates and normalises an incoming request.
+- `env` loads and validates runtime configuration before services start.
 - `requireWorkspace` resolves the trusted workspace from its bearer token.
 - `generationsFor` creates a repository whose queries are bound to one workspace.
 - `getBoss` starts and reuses the PostgreSQL-backed job queue.
@@ -54,6 +57,7 @@ The main functions have deliberately narrow roles:
 ## Setup
 
 Requires Node 20+ and pnpm. Postgres can come from Docker or a local install.
+The API automatically loads the repository-root `.env` file.
 
 ```bash
 cp .env.example .env
