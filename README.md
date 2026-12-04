@@ -19,6 +19,7 @@ not control. Everything below is organised around making that honest and safe.
 | Workspace isolation integration tests | Complete, 4 tests passing |
 | Idempotency conflict integration tests | Complete, 3 tests passing |
 | Concurrent submission integration tests | Complete, 4 tests passing |
+| Sensitive logging integration tests | Complete, 2 tests passing |
 | Browser UI and Playwright journey | Pending |
 
 ## Project structure
@@ -49,7 +50,7 @@ The main functions have deliberately narrow roles:
 - `getBoss` starts and reuses the PostgreSQL-backed job queue.
 - `runGeneration` claims one queued request and records its provider outcome.
 - `generationRoutes` defines the create and status endpoints.
-- `buildApp` assembles the Fastify application without opening a network port.
+- `buildApp` assembles the Fastify application and accepts a test log stream without opening a network port.
 - `startWorker` registers the background queue consumer.
 - `resetDatabase` gives each integration test a clean database state.
 - `buildTestApp` creates the API in memory so tests do not need a network port.
@@ -82,11 +83,12 @@ pnpm test
 ```
 
 Six database-independent tests cover shared request rules, prompt normalisation,
-canonical request output, and deterministic provider outcomes. Twenty-one
+canonical request output, and deterministic provider outcomes. Twenty-three
 integration tests exercise the HTTP boundary against PostgreSQL: ten verify that
 invalid requests persist nothing, four verify workspace isolation with populated
 data, three verify idempotency-key reuse behavior, and four exercise simultaneous
-submissions and provider failures.
+submissions and provider failures. Two verify that private request values do not
+appear in successful or rejected request logs.
 
 ## The two fixture workspaces
 
