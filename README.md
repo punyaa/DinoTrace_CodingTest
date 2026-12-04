@@ -20,12 +20,13 @@ not control. Everything below is organised around making that honest and safe.
 | Idempotency conflict integration tests | Complete, 3 tests passing |
 | Concurrent submission integration tests | Complete, 4 tests passing |
 | Sensitive logging integration tests | Complete, 2 tests passing |
-| Browser UI and Playwright journey | Pending |
+| Next.js application shell | Complete |
+| Request form, status UI and Playwright journey | Pending |
 
 ## Project structure
 
-The repository is a pnpm workspace with a Fastify API and a small shared domain
-package.
+The repository is a pnpm workspace with a Next.js web app, a Fastify API and a
+small shared domain package.
 
 | Path | Responsibility |
 | --- | --- |
@@ -40,6 +41,7 @@ package.
 | `apps/api/src/app.ts` | Fastify application assembly and health endpoint |
 | `apps/api/src/server.ts` | API listener, worker startup and graceful shutdown |
 | `apps/api/test` | Unit tests plus database-backed API validation tests |
+| `apps/web/app` | Next.js layout, home page and global visual styles |
 
 The main functions have deliberately narrow roles:
 
@@ -54,6 +56,8 @@ The main functions have deliberately narrow roles:
 - `startWorker` registers the background queue consumer.
 - `resetDatabase` gives each integration test a clean database state.
 - `buildTestApp` creates the API in memory so tests do not need a network port.
+- `RootLayout` provides the shared page frame and document metadata.
+- `HomePage` introduces the three-stage request workflow.
 
 ## Setup
 
