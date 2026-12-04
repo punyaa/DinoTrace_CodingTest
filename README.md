@@ -15,7 +15,8 @@ not control. Everything below is organised around making that honest and safe.
 | API startup | Complete |
 | Shared validation and provider behavior | Complete, 6 unit tests passing |
 | Request validation integration tests | Complete, 10 tests passing |
-| Isolation and concurrency integration tests | Pending |
+| Workspace isolation integration tests | Complete, 4 tests passing |
+| Idempotency and concurrency integration tests | Pending |
 | Browser UI and Playwright journey | Pending |
 
 ## Project structure
@@ -76,9 +77,10 @@ pnpm test
 ```
 
 Six database-independent tests cover shared request rules, prompt normalisation,
-canonical request output, and deterministic provider outcomes. Ten integration
-tests exercise the HTTP validation boundary against PostgreSQL and verify that
-invalid requests persist nothing.
+canonical request output, and deterministic provider outcomes. Fourteen
+integration tests exercise the HTTP boundary against PostgreSQL: ten verify that
+invalid requests persist nothing, and four verify workspace isolation with
+populated data.
 
 ## The two fixture workspaces
 
@@ -199,9 +201,9 @@ set to 5 seconds here. See `src/jobs/boss.ts`.
 **One process.** The API and the worker run in the same process. Production would
 separate them so that generation load cannot affect request latency.
 
-**No RLS.** Isolation is enforced by scoped repositories. Cross-workspace
-integration coverage is added in a later commit. Postgres row level security
-would add defence in depth and is the first thing I would add on the data side.
+**No RLS.** Isolation is enforced by scoped repositories and covered with
+populated cross-workspace integration tests. Postgres row level security would
+add defence in depth and is the first thing I would add on the data side.
 
 ## With another day
 
