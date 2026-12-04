@@ -5,8 +5,8 @@
   "packageManager": "pnpm@10.28.2",
   "engines": { "node": ">=20" },
   "scripts": {
-    "start:local": "sh -c 'test -f .env || cp .env.example .env' && docker compose up -d --wait && pnpm run setup && pnpm dev",
-    "setup": "pnpm install && pnpm --filter api migrate && pnpm --filter api seed",
+    "start:local": "sh -c 'test -f .env || cp .env.example .env' && docker compose up -d --wait && pnpm run bootstrap && pnpm dev",
+    "bootstrap": "pnpm install && pnpm migrate && pnpm seed",
     "dev": "pnpm --parallel --filter api --filter web run dev",
     "dev:api": "pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
