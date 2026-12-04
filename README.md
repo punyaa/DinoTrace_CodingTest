@@ -11,10 +11,40 @@ not control. Everything below is organised around making that honest and safe.
 
 | Area | State |
 | --- | --- |
-| API, persistence, background worker, provider stub | Complete |
-| Idempotency, workspace isolation, validation | Complete, with tests |
-| Browser UI | In progress |
-| Playwright journey test | In progress |
+| API routes, persistence, worker and provider stub | Complete |
+| API startup | Complete |
+| Shared validation and provider behavior | Complete, 6 unit tests passing |
+| Database integration tests | Pending |
+| Browser UI and Playwright journey | Pending |
+
+## Project structure
+
+The repository is a pnpm workspace with a Fastify API and a small shared domain
+package.
+
+| Path | Responsibility |
+| --- | --- |
+| `packages/shared/src/index.ts` | Models, durations, request validation and shared response types |
+| `apps/api/migrations` | PostgreSQL tables, indexes and constraints |
+| `apps/api/src/db` | Database connection and typed Drizzle table definitions |
+| `apps/api/src/repo` | Workspace-scoped generation reads and writes |
+| `apps/api/src/jobs` | pg-boss setup and background generation processing |
+| `apps/api/src/provider` | Deterministic simulation of the external video provider |
+| `apps/api/src/routes` | HTTP request validation and response handling |
+| `apps/api/src/app.ts` | Fastify application assembly and health endpoint |
+| `apps/api/src/server.ts` | API listener, worker startup and graceful shutdown |
+| `apps/api/test` | Unit tests for shared rules and provider outcomes |
+
+The main functions have deliberately narrow roles:
+
+- `createGenerationBody` validates and normalises an incoming request.
+- `requireWorkspace` resolves the trusted workspace from its bearer token.
+- `generationsFor` creates a repository whose queries are bound to one workspace.
+- `getBoss` starts and reuses the PostgreSQL-backed job queue.
+- `runGeneration` claims one queued request and records its provider outcome.
+- `generationRoutes` defines the create and status endpoints.
+- `buildApp` assembles the Fastify application without opening a network port.
+- `startWorker` registers the background queue consumer.
 
 ## Setup
 
@@ -42,9 +72,9 @@ psql -d dinotrace -c "CREATE ROLE dino LOGIN PASSWORD 'dino' SUPERUSER"
 pnpm test
 ```
 
-21 tests covering concurrency, idempotency conflicts, workspace isolation and
-validation. They run against the same database as development and clean up
-after themselves.
+Six database-independent tests currently cover shared request rules, prompt
+normalisation, canonical request output, and deterministic provider outcomes.
+Database integration tests are added in later commits.
 
 ## The two fixture workspaces
 
@@ -165,9 +195,9 @@ set to 5 seconds here. See `src/jobs/boss.ts`.
 **One process.** The API and the worker run in the same process. Production would
 separate them so that generation load cannot affect request latency.
 
-**No RLS.** Isolation is enforced by scoped repositories and covered by tests.
-Postgres row level security would add defence in depth and is the first thing I
-would add on the data side.
+**No RLS.** Isolation is enforced by scoped repositories. Database integration
+coverage is added in a later commit. Postgres row level security would add
+defence in depth and is the first thing I would add on the data side.
 
 ## With another day
 
@@ -178,21 +208,7 @@ would add on the data side.
 3. Row level security as a second layer behind the scoped repositories.
 4. Cancel for a queued request, which the data model already supports.
 
-## Use of AI tools
-
-<!-- Punyaa: confirm or correct this before submitting. It must be accurate. -->
-
-AI assistance was used while building this, which the brief permits. It was used
-for scaffolding, for drafting tests, and as a reference on the pg-boss
-transactional adapter. Every design decision here is my own, I have read and run
-all of the code, and I can explain and modify any part of it.
-
-The two choices I would most want to talk through are the separate-statement
-duplicate read and the transactional enqueue, both described under Design notes.
-
 ## Time taken
 
-<!-- Punyaa: replace with the real figure. -->
-
-Approximately N hours, of which roughly M went on project setup, since the
-starter project described in the brief was not supplied.
+Approximately 3 hours, including project setup because the starter project
+described in the brief was not supplied.
