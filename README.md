@@ -14,7 +14,8 @@ not control. Everything below is organised around making that honest and safe.
 | API routes, persistence, worker and provider stub | Complete |
 | API startup | Complete |
 | Shared validation and provider behavior | Complete, 6 unit tests passing |
-| Database integration tests | Pending |
+| Request validation integration tests | Complete, 10 tests passing |
+| Isolation and concurrency integration tests | Pending |
 | Browser UI and Playwright journey | Pending |
 
 ## Project structure
@@ -33,7 +34,7 @@ package.
 | `apps/api/src/routes` | HTTP request validation and response handling |
 | `apps/api/src/app.ts` | Fastify application assembly and health endpoint |
 | `apps/api/src/server.ts` | API listener, worker startup and graceful shutdown |
-| `apps/api/test` | Unit tests for shared rules and provider outcomes |
+| `apps/api/test` | Unit tests plus database-backed API validation tests |
 
 The main functions have deliberately narrow roles:
 
@@ -45,6 +46,8 @@ The main functions have deliberately narrow roles:
 - `generationRoutes` defines the create and status endpoints.
 - `buildApp` assembles the Fastify application without opening a network port.
 - `startWorker` registers the background queue consumer.
+- `resetDatabase` gives each integration test a clean database state.
+- `buildTestApp` creates the API in memory so tests do not need a network port.
 
 ## Setup
 
@@ -72,9 +75,10 @@ psql -d dinotrace -c "CREATE ROLE dino LOGIN PASSWORD 'dino' SUPERUSER"
 pnpm test
 ```
 
-Six database-independent tests currently cover shared request rules, prompt
-normalisation, canonical request output, and deterministic provider outcomes.
-Database integration tests are added in later commits.
+Six database-independent tests cover shared request rules, prompt normalisation,
+canonical request output, and deterministic provider outcomes. Ten integration
+tests exercise the HTTP validation boundary against PostgreSQL and verify that
+invalid requests persist nothing.
 
 ## The two fixture workspaces
 
@@ -195,9 +199,9 @@ set to 5 seconds here. See `src/jobs/boss.ts`.
 **One process.** The API and the worker run in the same process. Production would
 separate them so that generation load cannot affect request latency.
 
-**No RLS.** Isolation is enforced by scoped repositories. Database integration
-coverage is added in a later commit. Postgres row level security would add
-defence in depth and is the first thing I would add on the data side.
+**No RLS.** Isolation is enforced by scoped repositories. Cross-workspace
+integration coverage is added in a later commit. Postgres row level security
+would add defence in depth and is the first thing I would add on the data side.
 
 ## With another day
 
