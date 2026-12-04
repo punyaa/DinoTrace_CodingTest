@@ -24,7 +24,7 @@ not control. Everything below is organised around making that honest and safe.
 | Web API client and fixture workspace selector | Complete |
 | Validated request and review form | Complete |
 | Polled generation status and result UI | Complete |
-| Playwright browser journey | Complete, 4 tests passing |
+| Playwright browser journey | Complete, 7 tests passing |
 
 ## Project structure
 
@@ -193,12 +193,15 @@ data, three verify idempotency-key reuse behavior, and four exercise simultaneou
 submissions and provider failures. Two verify that private request values do not
 appear in successful or rejected request logs.
 
-Four Playwright tests cover incomplete input, the successful video journey, the
-deterministic failure path and switching away from a request's workspace.
+Seven Playwright tests cover incomplete input, the successful video journey, the
+deterministic failure path, switching away from a request's workspace, the form
+and request states at a 390px viewport, accessible names for every interactive
+control, and a complete keyboard-only request journey with deliberate review
+focus management.
 
 ```bash
 pnpm --filter web exec playwright install chromium   # first run only
-pnpm test:e2e              # 4 browser tests; starts API and web automatically
+pnpm test:e2e              # 7 browser tests; starts API and web automatically
 ```
 
 After the database is running, execute every verification step with:
@@ -337,4 +340,5 @@ add defence in depth and is the first thing I would add on the data side.
 2. A reaper for requests stuck in `running`, which turns the restart limitation
    above from a known gap into handled behaviour.
 3. Row level security as a second layer behind the scoped repositories.
-4. Cancel for a queued request, which the data model already supports.
+4. Cancel for a queued request, with a `cancelled` status and a conditional
+   transition that cannot race with the worker.
