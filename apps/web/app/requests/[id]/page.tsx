@@ -1,18 +1,14 @@
-import Link from 'next/link'
+import { StatusView } from '@/components/StatusView'
 
-export default async function RequestReceiptPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function RequestPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
   return (
-    <section className="requestReceipt">
-      <p className="eyebrow">Request submitted</p>
-      <h1>Your generation has been accepted.</h1>
-      <p className="lede">The request now has its own stable URL and identifier.</p>
-      <div className="receiptCard">
-        <span>Request ID</span>
-        <strong>{id}</strong>
-      </div>
-      <Link className="textLink" href="/">Create another request</Link>
-    </section>
+    <>
+      <p className="eyebrow">Video request</p>
+      <h1>Generation status</h1>
+      <p className="lede">Refresh or return later to check the same request.</p>
+      <StatusView id={id} />
+    </>
   )
 }

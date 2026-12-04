@@ -146,8 +146,7 @@ h1 {
   margin-bottom: 40px;
 }
 
-.formCard,
-.receiptCard {
+.formCard {
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -258,23 +257,79 @@ button:disabled {
   background: transparent;
 }
 
-.receiptCard {
-  margin: 24px 0 18px;
-}
-
-.receiptCard span {
-  display: block;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-}
-
-.receiptCard strong {
-  overflow-wrap: anywhere;
-}
-
 .textLink {
   color: var(--blue);
   font-weight: 650;
+}
+
+.statusCard {
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.statusCard h2,
+.statusCard p {
+  margin-top: 0;
+}
+
+.statusRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.statusDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+
+.statusDot.running {
+  background: var(--blue);
+}
+
+.statusDot.succeeded {
+  background: var(--green);
+}
+
+.statusDot.failed,
+.statusError {
+  color: #ff9b91;
+}
+
+.statusDot.failed {
+  background: #ff9b91;
+}
+
+.statusCard video {
+  display: block;
+  max-width: 100%;
+  max-height: 460px;
+  background: black;
+}
+
+.requestDetails {
+  margin-bottom: 18px;
+}
+
+.requestDetails div {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.requestDetails dt {
+  color: var(--text-muted);
+}
+
+.requestDetails dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .workflow {

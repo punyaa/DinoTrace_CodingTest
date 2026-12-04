@@ -23,7 +23,8 @@ not control. Everything below is organised around making that honest and safe.
 | Next.js application shell | Complete |
 | Web API client and fixture workspace selector | Complete |
 | Validated request and review form | Complete |
-| Status UI and Playwright journey | Pending |
+| Polled generation status and result UI | Complete |
+| Playwright browser journey | Pending |
 
 ## Project structure
 
@@ -67,7 +68,8 @@ The main functions have deliberately narrow roles:
 - `WorkspacePicker` remembers which fixture identity the browser should use.
 - `RequestForm` validates a draft, presents a review step and submits it once.
 - `idempotencyKeyFor` reuses a key only while retrying the same request body.
-- `RequestReceiptPage` gives each accepted request a stable browser URL.
+- `StatusView` polls one request at a time until it succeeds or fails.
+- `RequestPage` gives each accepted request a stable status URL.
 
 ## Setup
 
