@@ -24,7 +24,7 @@ not control. Everything below is organised around making that honest and safe.
 | Web API client and fixture workspace selector | Complete |
 | Validated request and review form | Complete |
 | Polled generation status and result UI | Complete |
-| Playwright browser journey | Pending |
+| Playwright browser journey | Complete, 4 tests passing |
 
 ## Project structure
 
@@ -47,6 +47,7 @@ small shared domain package.
 | `apps/web/app` | Next.js layout, home page and global visual styles |
 | `apps/web/components` | Interactive browser components such as the workspace selector |
 | `apps/web/lib` | Typed API requests and fixture workspace selection |
+| `apps/web/e2e` | Browser tests for validation, outcomes and workspace isolation |
 
 The main functions have deliberately narrow roles:
 
@@ -107,6 +108,14 @@ invalid requests persist nothing, four verify workspace isolation with populated
 data, three verify idempotency-key reuse behavior, and four exercise simultaneous
 submissions and provider failures. Two verify that private request values do not
 appear in successful or rejected request logs.
+
+Four Playwright tests cover incomplete input, the successful video journey, the
+deterministic failure path and switching away from a request's workspace.
+
+```bash
+pnpm --filter web exec playwright install chromium   # first run only
+pnpm --filter web test:e2e
+```
 
 ## The two fixture workspaces
 
