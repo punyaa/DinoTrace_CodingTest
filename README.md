@@ -21,6 +21,7 @@ not control. Everything below is organised around making that honest and safe.
 | Concurrent submission integration tests | Complete, 4 tests passing |
 | Sensitive logging integration tests | Complete, 2 tests passing |
 | Next.js application shell | Complete |
+| Web API client and fixture workspace selector | Complete |
 | Request form, status UI and Playwright journey | Pending |
 
 ## Project structure
@@ -42,6 +43,8 @@ small shared domain package.
 | `apps/api/src/server.ts` | API listener, worker startup and graceful shutdown |
 | `apps/api/test` | Unit tests plus database-backed API validation tests |
 | `apps/web/app` | Next.js layout, home page and global visual styles |
+| `apps/web/components` | Interactive browser components such as the workspace selector |
+| `apps/web/lib` | Typed API requests and fixture workspace selection |
 
 The main functions have deliberately narrow roles:
 
@@ -58,11 +61,16 @@ The main functions have deliberately narrow roles:
 - `buildTestApp` creates the API in memory so tests do not need a network port.
 - `RootLayout` provides the shared page frame and document metadata.
 - `HomePage` introduces the three-stage request workflow.
+- `createGeneration` submits one typed request with its idempotency key.
+- `fetchGeneration` loads a workspace-scoped request without browser caching.
+- `WorkspacePicker` remembers which fixture identity the browser should use.
 
 ## Setup
 
 Requires Node 20+ and pnpm. Postgres can come from Docker or a local install.
 The API automatically loads the repository-root `.env` file.
+The browser calls `http://localhost:3001` by default; `NEXT_PUBLIC_API_URL` can
+override that address.
 
 ```bash
 cp .env.example .env

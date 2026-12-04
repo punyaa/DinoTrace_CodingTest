@@ -1,3 +1,5 @@
+import { WorkspacePicker } from '@/components/WorkspacePicker'
+
 const steps = [
   ['1', 'Describe', 'Write the scene you want the video model to create.'],
   ['2', 'Review', 'Confirm the model and duration before submitting the job.'],
@@ -14,6 +16,8 @@ export default function HomePage() {
           The workspace will guide each request through review, submission, and a visible final outcome.
         </p>
       </section>
+
+      <WorkspacePicker />
 
       <section className="workflow" aria-labelledby="workflow-title">
         <div className="sectionHeading">
