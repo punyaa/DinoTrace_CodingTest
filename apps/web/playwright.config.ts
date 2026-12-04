@@ -1,7 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const databaseUrl = process.env.DATABASE_URL ?? 'postgres://dino:dino@127.0.0.1:5432/dinotrace'
-
 export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
@@ -18,7 +16,8 @@ export default defineConfig({
     {
       command: 'pnpm --filter api dev',
       url: 'http://localhost:3001/health',
-      env: { DATABASE_URL: databaseUrl, PORT: '3001', PROVIDER_DELAY_MS: '100' },
+      // The API loads DATABASE_URL from the repository-root .env, just like migrate and seed.
+      env: { PORT: '3001', PROVIDER_DELAY_MS: '100' },
       reuseExistingServer: false,
       timeout: 30_000,
     },
