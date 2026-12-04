@@ -1,4 +1,4 @@
-import { WorkspacePicker } from '@/components/WorkspacePicker'
+import { RequestForm } from '@/components/RequestForm'
 
 const steps = [
   ['1', 'Describe', 'Write the scene you want the video model to create.'],
@@ -17,7 +17,7 @@ export default function HomePage() {
         </p>
       </section>
 
-      <WorkspacePicker />
+      <RequestForm />
 
       <section className="workflow" aria-labelledby="workflow-title">
         <div className="sectionHeading">

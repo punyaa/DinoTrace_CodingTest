@@ -22,7 +22,8 @@ not control. Everything below is organised around making that honest and safe.
 | Sensitive logging integration tests | Complete, 2 tests passing |
 | Next.js application shell | Complete |
 | Web API client and fixture workspace selector | Complete |
-| Request form, status UI and Playwright journey | Pending |
+| Validated request and review form | Complete |
+| Status UI and Playwright journey | Pending |
 
 ## Project structure
 
@@ -64,6 +65,9 @@ The main functions have deliberately narrow roles:
 - `createGeneration` submits one typed request with its idempotency key.
 - `fetchGeneration` loads a workspace-scoped request without browser caching.
 - `WorkspacePicker` remembers which fixture identity the browser should use.
+- `RequestForm` validates a draft, presents a review step and submits it once.
+- `idempotencyKeyFor` reuses a key only while retrying the same request body.
+- `RequestReceiptPage` gives each accepted request a stable browser URL.
 
 ## Setup
 
