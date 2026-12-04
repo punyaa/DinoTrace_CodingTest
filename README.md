@@ -85,7 +85,13 @@ docker compose up -d        # or point DATABASE_URL at your own Postgres
 pnpm install
 pnpm migrate
 pnpm seed
-pnpm dev                    # API on http://localhost:3001
+```
+
+Run the API and browser app in separate terminals:
+
+```bash
+pnpm dev:api                # http://localhost:3001
+pnpm dev:web                # http://localhost:3000
 ```
 
 Without Docker, create a database and user to match `.env`:
@@ -97,8 +103,12 @@ psql -d dinotrace -c "CREATE ROLE dino LOGIN PASSWORD 'dino' SUPERUSER"
 
 ## Tests
 
+The short verification commands can be run independently:
+
 ```bash
-pnpm test
+pnpm typecheck              # API and web TypeScript
+pnpm build                  # production web build
+pnpm test                   # 29 API tests
 ```
 
 Six database-independent tests cover shared request rules, prompt normalisation,
@@ -114,7 +124,13 @@ deterministic failure path and switching away from a request's workspace.
 
 ```bash
 pnpm --filter web exec playwright install chromium   # first run only
-pnpm --filter web test:e2e
+pnpm test:e2e              # 4 browser tests; starts API and web automatically
+```
+
+After the database is running, execute every verification step with:
+
+```bash
+pnpm verify
 ```
 
 ## The two fixture workspaces
